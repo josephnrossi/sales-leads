@@ -1,7 +1,8 @@
 /* Gilman Sales Leads service worker. Bump CACHE on every app release. */
-const CACHE = 'sales-leads-v3';
+const CACHE = 'sales-leads-v4';
 const DATA = 'sales-leads-data.json';
-const ASSETS = ['./', 'index.html', 'offline.html', 'app.css', 'app.js', 'manifest.webmanifest', DATA,
+const PRICING = 'pricing-data.json';
+const ASSETS = ['./', 'index.html', 'offline.html', 'app.css', 'app.js', 'pricing.js', 'manifest.webmanifest', DATA, PRICING,
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -18,13 +19,14 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin !== location.origin) return;
   // data file: network-first so the daily publish shows up right away; cached copy when offline
-  if (u.pathname.endsWith('/' + DATA)) {
+  const file = [DATA, PRICING].find(f => u.pathname.endsWith('/' + f));
+  if (file) {
     e.respondWith(fetch(req).then(res => {
-      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(DATA, copy)); }
+      if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(file, copy)); }
       return res;
     }).catch(async () => {
       const c = await caches.open(CACHE);
-      return (await c.match(DATA)) || (await c.match(req, { ignoreSearch: true })) || new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } });
+      return (await c.match(file)) || (await c.match(req, { ignoreSearch: true })) || new Response('{}', { status: 503, headers: { 'Content-Type': 'application/json' } });
     }));
     return;
   }

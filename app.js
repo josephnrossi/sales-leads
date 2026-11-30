@@ -1,14 +1,14 @@
-/* Gilman Sales Leads v3: B2B smart lead finder. One row per company, ranked by a transparent Fit Score,
+/* Gilman Sales Leads v4 (adds the Pricing tab, see pricing.js) — v3: B2B smart lead finder. One row per company, ranked by a transparent Fit Score,
    matched to the best Gilman product, with a verification badge and opportunity signals.
    Reads same-origin sales-leads-data.json (built daily by /workspace/sales-leads/v3/build_v3.py).
    Public company facts only. Offline copy lives in its own IndexedDB database: sales-leads-app (never deleted). */
 (() => {
-  const VER = 'v3';
+  const VER = 'v4';
   const STALE_MS = 36 * 60 * 60 * 1000;
   const POLL_MS = 60 * 60 * 1000;
   const FILE = 'sales-leads-data.json';
   const IDB_NAME = 'sales-leads-app';
-  const TABS = ['leads', 'map', 'signals', 'about'];
+  const TABS = ['leads', 'map', 'signals', 'pricing', 'about'];
   const PAGE = 40;
   const NOTICE_FALLBACK = 'Gilman Brothers, The Gilman Brothers Company and its product names (INFINITY®, EAGLECELL®, InSite®, Reveal®, Ryno Board®, Gilco®, MountCor®, Resilient®) are trademarks or registered trademarks of The Gilman Brothers Company. Other company and brand names are trademarks of their respective owners; listing does not imply endorsement. Product fit is a suggestion. Public-source research for internal sales planning only.';
   const OEM_FALLBACK = 'Printer and cutter brand names (EFI, VUTEk, Durst, HP, Canon, Fujifilm, Zünd, Kongsberg, MultiCam, Colex and others) are trademarks of their respective owners. No OEM endorsement is implied.';
@@ -210,6 +210,7 @@
     document.body.classList.toggle('offline', usedOffline);
     $('#slUpdated').textContent = data ? 'Updated ' + fmtDate(data.generated_iso) : 'Loading…';
     TABS.forEach(t => { $('#view-' + t).hidden = view.tab !== t; const b = $(`#tabs button[data-tab="${t}"]`); b.classList.toggle('on', view.tab === t); b.setAttribute('aria-selected', view.tab === t); });
+    if (view.tab === 'pricing' && window.SLPricing) window.SLPricing.render();
     if (!data) return;
     if (!isV3()) { $('#slList').innerHTML = '<li class="empty">This data file has no v3 company list yet. Pull to refresh after the next daily update.</li>'; renderAbout(); return; }
     if (view.tab === 'leads') renderLeads();
@@ -258,7 +259,13 @@
   function fromHash() { const [t, id] = location.hash.replace('#', '').split('/'); view.tab = TABS.includes(t) ? t : 'leads'; view.open = id || ''; }
 
   function bind() {
-    $('#slRefresh').addEventListener('click', () => pullFile().then(() => toast('Up to date')));
+    $('#slRefresh').addEventListener('click', () => Promise.all([pullFile(), window.SLPricing ? window.SLPricing.load() : null]).then(() => toast('Up to date')));
+    // one-time "What's new in v4" card
+    let seen = ''; try { seen = localStorage.getItem('slaSeenVer') || ''; } catch (e) { /* private mode */ }
+    const hideNew = () => { $('#slNew').hidden = true; try { localStorage.setItem('slaSeenVer', VER); } catch (e) { /* */ } };
+    if (seen !== VER) $('#slNew').hidden = false;
+    $('#slNewX').addEventListener('click', hideNew);
+    $('#slNewGo').addEventListener('click', () => { hideNew(); setTab('pricing'); });
     $('#tabs').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) setTab(b.dataset.tab); });
     $('#slTypeSeg').addEventListener('click', e => { const b = e.target.closest('button[data-type]'); if (!b) return; view.type = b.dataset.type; view.max = PAGE; render(); });
     $('#slSigSeg').addEventListener('click', e => { const b = e.target.closest('button[data-sig]'); if (!b) return; view.sig = b.dataset.sig; render(); });

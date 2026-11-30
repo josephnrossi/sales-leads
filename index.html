@@ -20,7 +20,7 @@
 <body>
 <header id="ah">
   <img src="icons/icon.svg" alt="" width="28" height="28">
-  <div class="ah-t"><h1>Gilman Sales Leads</h1><span id="slUpdated" class="ah-meta">Loading…</span></div>
+  <div class="ah-t"><h1>Gilman Sales Leads <span class="vbadge" id="slVerBadge">v4</span></h1><span id="slUpdated" class="ah-meta">Loading…</span></div>
   <span id="slStale" class="stale-badge" title="The data file is more than 36 hours old">Stale</span>
   <button type="button" class="ibtn" id="slRefresh" aria-label="Refresh data" title="Refresh now">⟳</button>
 </header>
@@ -57,12 +57,18 @@
     <ul class="sigs" id="slSigList"></ul>
   </section>
 
+  <section id="view-pricing" class="view" aria-label="Pricing" hidden>
+    <div id="slPricing"><p class="empty">Loading pricing…</p></div>
+  </section>
+
   <section id="view-about" class="view" aria-label="About" hidden>
     <div class="about-card">
       <img src="icons/icon.svg" alt="" width="56" height="56">
       <div><h2>Gilman Sales Leads</h2><p class="fine">Version <b id="slVersion"></b> · data updated <b id="slAboutUpdated">—</b></p></div>
     </div>
     <p class="fine">A B2B lead finder for Gilman foam board. Every company is scored from public, verified facts and matched to the Gilman product that fits its work.</p>
+    <h3>What's new in v4</h3>
+    <ul class="whatsnew" id="slWhatsNew"><li><b>Pricing tab:</b> Gilman vs competitors by category, side by side, with $/sheet and $/sq ft and a link to every source.</li><li><b>Filters:</b> market segment (Framing, Graphics, Wall Decor, Mounting, POP), gauge, sheet size and color.</li><li><b>No direct competitor:</b> Resilient, ADHERE and MountCor Canvas compared with what buyers use instead.</li><li><b>Cost ladder:</b> end-user → retailer → distributor → estimated manufacturer price, with margins you can edit.</li><li><b>Freight by region:</b> per pallet, per sheet and per sq ft from Gilman, CT, kept separate from product prices.</li><li><b>Verified badges:</b> every price re-checked on its page; unverified prices stay out of averages.</li></ul>
     <h3>Verification</h3>
     <dl class="kv" id="slAboutStats"></dl>
     <div id="slBadges"></div>
@@ -87,9 +93,12 @@
   <button type="button" role="tab" data-tab="leads"><i aria-hidden="true">🎯</i><span>Leads</span></button>
   <button type="button" role="tab" data-tab="map"><i aria-hidden="true">🗺️</i><span>Map</span></button>
   <button type="button" role="tab" data-tab="signals"><i aria-hidden="true">📡</i><span>Signals</span></button>
+  <button type="button" role="tab" data-tab="pricing"><i aria-hidden="true">💲</i><span>Pricing</span></button>
   <button type="button" role="tab" data-tab="about"><i aria-hidden="true">ⓘ</i><span>About</span></button>
 </nav>
+<div id="slNew" class="newcard" role="status" hidden><div><b>New in v4: Pricing tab</b><span>Competitor prices by segment, gauge, size and color, plus cost ladders and freight by region.</span></div><button type="button" class="btn" id="slNewGo">Open</button><button type="button" class="ibtn" id="slNewX" aria-label="Dismiss">✕</button></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script src="app.js"></script>
+<script src="pricing.js"></script>
 </body>
 </html>
