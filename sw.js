@@ -1,8 +1,9 @@
 /* Gilman Sales Leads service worker. Bump CACHE on every app release. */
-const CACHE = 'sales-leads-v4';
+const CACHE = 'sales-leads-v5';
 const DATA = 'sales-leads-data.json';
 const PRICING = 'pricing-data.json';
-const ASSETS = ['./', 'index.html', 'offline.html', 'app.css', 'app.js', 'pricing.js', 'manifest.webmanifest', DATA, PRICING,
+const FIT = 'fit-data.json';
+const ASSETS = ['./', 'index.html', 'offline.html', 'app.css', 'app.js', 'pricing.js', 'fit.js', 'manifest.webmanifest', DATA, PRICING, FIT,
   'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -19,7 +20,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(req.url);
   if (u.origin !== location.origin) return;
   // data file: network-first so the daily publish shows up right away; cached copy when offline
-  const file = [DATA, PRICING].find(f => u.pathname.endsWith('/' + f));
+  const file = [DATA, PRICING, FIT].find(f => u.pathname.endsWith('/' + f));
   if (file) {
     e.respondWith(fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(file, copy)); }
